@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DAY 1: Web Refresher &amp; Semantic, Accessible HTML5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            comic: ['Bangers', 'cursive'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slateDark: '#0b1020',
+            panelDark: '#131b33',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0b1020;
+      background-image:
+        radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* Prevent grid/flex children from overflowing */
+    .grid > *, .flex > * {
+      min-width: 0;
+    }
+
+    section[id] {
+      scroll-margin-top: 84px;
+    }
+
+    /* Consistent table alignment */
+    table th, table td {
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Comic card & shadow styles */
+    .comic-card {
+      border: 2.5px solid #334155;
+      box-shadow: 6px 6px 0px #060914;
+      padding: 1.5rem;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .comic-card:hover {
+      transform: translateY(-2px);
+      border-color: #6366f1;
+      box-shadow: 8px 8px 0px rgba(99, 102, 241, 0.35);
+    }
+
+    .meme-panel {
+      background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+      border: 3px solid #facc15;
+      box-shadow: 6px 6px 0px #ca8a04;
+      position: relative;
+      overflow: hidden;
+    }
+    .meme-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(250, 204, 21, 0.12) 1.5px, transparent 1.5px);
+      background-size: 14px 14px;
+      pointer-events: none;
+    }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Packet travel animation */
+    @keyframes travelRight {
+      0% { left: 4%; opacity: 1; transform: scale(1); }
+      45% { left: 44%; opacity: 1; transform: scale(1.08); }
+      92% { left: 78%; opacity: 1; transform: scale(1); }
+      100% { left: 78%; opacity: 0; }
+    }
+    .packet-animate {
+      animation: travelRight 2.2s ease-in-out forwards;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.5s ease-in-out infinite;
+    }
+
+    /* Crisp monospace code blocks */
+    pre.code-box {
+      background: #070b16;
+      border: 1px solid #334155;
+      border-left: 4px solid #6366f1;
+      border-radius: 0.75rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .demo-focus:focus-visible {
+      outline: 3px solid #facc15;
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Top Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1.5 bg-slate-900">
+    <div id="readingProgress" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-yellow-400 transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- Sticky Top Navigation -->
+  <header class="sticky top-1.5 z-40 mx-auto max-w-7xl px-3 sm:px-6">
+    <nav aria-label="Primary section navigation" class="flex items-center justify-between gap-3 rounded-2xl border border-slate-700/80 bg-slate-900/90 px-4 py-2.5 backdrop-blur-md shadow-xl">
+      <a href="#top" class="flex items-center gap-2 font-comic text-xl tracking-wider text-yellow-400 whitespace-nowrap">
+        <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-sm font-sans font-extrabold text-white">D1</span>
+        HTML5 Comic Lab
+      </a>
+      <div class="hidden lg:flex items-center gap-1.5 text-xs font-semibold">
+        <a href="#sec1" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">1. Web Works</a>
+        <a href="#sec2" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">2. HTML/CSS/JS</a>
+        <a href="#sec3" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">3. Setup</a>
+        <a href="#sec4" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">4. HTML5 Recap</a>
+        <a href="#sec5" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">5. Semantic</a>
+        <a href="#sec6" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">6. Forms</a>
+        <a href="#sec7" class="rounded-lg px-2.5 py-1.5 text-slate-300 hover:bg-indigo-600/30 hover:text-white transition">7. Accessibility</a>
+        <a href="#sec8" class="rounded-lg px-2.5 py-1.5 bg-yellow-400 text-slate-950 font-bold hover:bg-yellow-300 transition">8. Activities</a>
+      </div>
+      <button id="mobileMenuBtn" type="button" class="lg:hidden rounded-lg border border-slate-600 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-slate-800" aria-expanded="false" aria-controls="mobileNav">
+        Menu
+      </button>
+    </nav>
+    <div id="mobileNav" class="hidden lg:hidden mt-2 rounded-2xl border border-slate-700 bg-slate-900/95 p-3 grid grid-cols-2 gap-2 text-xs font-semibold shadow-2xl">
+      <a href="#sec1" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">1. How Web Works</a>
+      <a href="#sec2" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">2. HTML, CSS &amp; JS</a>
+      <a href="#sec3" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">3. Pro Setup</a>
+      <a href="#sec4" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">4. HTML5 Recap</a>
+      <a href="#sec5" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">5. Semantic Tags</a>
+      <a href="#sec6" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">6. Forms Done Right</a>
+      <a href="#sec7" class="rounded-lg bg-slate-800 px-3 py-2 text-slate-200 hover:bg-indigo-600">7. Accessibility</a>
+      <a href="#sec8" class="rounded-lg bg-yellow-400 px-3 py-2 text-slate-950 font-bold">8. Activities</a>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 sm:px-6 pt-8 pb-20 space-y-16">
+
+    <!-- HERO SECTION -->
+    <section class="relative rounded-3xl border-2 border-indigo-500/60 bg-gradient-to-br from-indigo-950/90 via-slate-900 to-slate-950 p-6 sm:p-10 shadow-2xl overflow-hidden">
+      <div class="relative flex flex-col md:flex-row items-center justify-between gap-8">
+        <div class="space-y-4 max-w-2xl">
+          <div class="inline-flex items-center gap-2 rounded-full border border-yellow-400/50 bg-yellow-400/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-yellow-300">
+            Interactive Classroom Companion • 8 Complete Modules
+          </div>
+          <h1 class="font-comic text-4xl sm:text-6xl tracking-wide text-white leading-tight">
+            DAY 1: <span class="text-yellow-400">WEB REFRESHER</span> &amp; SEMANTIC, ACCESSIBLE HTML5
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Learn how browsers talk to servers, how HTML, CSS, and JavaScript work together, how to configure VS Code properly, and how to build clean, semantic, accessible webpages — powered by complete comparison tables, interactive widgets, and comic memes.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#sec1" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 transition">Start Module 1 →</a>
+            <a href="#sec8" class="rounded-xl border border-slate-600 bg-slate-800/80 px-5 py-2.5 text-sm font-bold text-yellow-300 hover:bg-slate-700 transition">Jump to Practical Activities</a>
+          </div>
+        </div>
+        <div class="float-slow flex-shrink-0 rounded-2xl border-2 border-yellow-400 bg-slate-900/90 p-5 text-center shadow-[6px_6px_0px_#ca8a04] w-full max-w-[260px]">
+          <div class="text-5xl mb-2">🌐⚡</div>
+          <p class="font-comic text-2xl text-yellow-300 tracking-wide">NO BORING SLIDES!</p>
+          <p class="text-xs text-slate-300 mt-1">6 Interactive Widgets • 7 Comic Memes • Complete Comparison Tables</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: HOW THE WEB WORKS                              -->
+    <!-- ========================================================= -->
+    <section id="sec1" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">01</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">How the Web Works</h2>
+      </div>
+      <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+        The World Wide Web is a collection of websites and web pages accessed through the Internet. Whenever you open Google, YouTube, Amazon, or a college website, six components work together in seconds: <strong>Browser, Server, URL, Domain, Hosting, and HTTP/HTTPS</strong>.
+      </p>
+
+      <!-- 1.1 Online Shopping Walkthrough -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-lg font-bold text-sky-400">1.1 Real-Time Example: Online Shopping (Amazon)</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs sm:text-sm">
+          <div class="rounded-xl bg-slate-800/90 p-3.5 border border-slate-700"><strong class="text-yellow-300">1.</strong> Open Google Chrome and enter <code>www.amazon.in</code>.</div>
+          <div class="rounded-xl bg-slate-800/90 p-3.5 border border-slate-700"><strong class="text-yellow-300">2.</strong> Browser identifies the address; DNS finds the server IP address.</div>
+          <div class="rounded-xl bg-slate-800/90 p-3.5 border border-slate-700"><strong class="text-yellow-300">3.</strong> Browser connects to Amazon's server and sends a request.</div>
+          <div class="rounded-xl bg-slate-800/90 p-3.5 border border-slate-700"><strong class="text-yellow-300">4.</strong> Server sends website resources; browser displays the store.</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE WIDGET 1: Request Animator -->
+      <div class="comic-card rounded-2xl bg-panelDark space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Interactive Lab Widget</span>
+            <h3 class="text-lg font-bold text-white">Browser → DNS → Server Packet Animator</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="protocolSelect" class="demo-focus rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-white">
+              <option value="https">HTTPS (Encrypted • Port 443)</option>
+              <option value="http">HTTP (Plain Text • Port 80)</option>
+            </select>
+            <button id="sendReqBtn" type="button" class="demo-focus rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition">
+              Send Request ▶
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl border border-slate-700 bg-slate-950 p-5 overflow-hidden">
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl border border-sky-500/60 bg-slate-900 p-3">
+              <div class="text-2xl">💻</div>
+              <div class="text-xs font-bold text-sky-300 mt-1">Browser</div>
+              <div class="text-[10px] text-slate-400">Chrome / Edge</div>
+            </div>
+            <div class="rounded-xl border border-yellow-500/60 bg-slate-900 p-3">
+              <div class="text-2xl">📒</div>
+              <div class="text-xs font-bold text-yellow-300 mt-1">DNS</div>
+              <div class="text-[10px] text-slate-400">Phonebook</div>
+            </div>
+            <div class="rounded-xl border border-emerald-500/60 bg-slate-900 p-3">
+              <div class="text-2xl">🖥️</div>
+              <div class="text-xs font-bold text-emerald-300 mt-1">Server</div>
+              <div class="text-[10px] text-slate-400">Processes Order</div>
+            </div>
+          </div>
+          <div class="mt-5 h-1.5 w-full rounded-full bg-slate-800 relative">
+            <div id="reqPacket" class="hidden absolute -top-3 left-[4%] rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-lg whitespace-nowrap"></div>
+          </div>
+          <p id="reqLog" class="mt-4 text-center text-xs font-mono text-slate-300">Click "Send Request" to watch the packet travel from Browser → DNS → Server.</p>
+        </div>
+      </div>
+
+      <!-- 1.2 Browser, 1.5 Domain, 1.6 Hosting -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-indigo-400">1.2 Browser (TV Analogy)</h3>
+          <p class="text-sm text-slate-300">Software to access, retrieve, and display websites (Google Chrome, Mozilla Firefox, Microsoft Edge, Brave). Like a <strong>TV displays movies and news</strong>, a browser displays HTML, CSS, and JS.</p>
+          <p class="text-xs text-slate-400"><strong>YouTube Example:</strong> Type <code>www.youtube.com</code> → Chrome requests → Server sends resources → Chrome renders YouTube.</p>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-indigo-400">1.5 Domain Name (Contacts Analogy)</h3>
+          <p class="text-sm text-slate-300">A human-readable name for a website (<code>google.com</code>, <code>amazon.in</code>). Just like saving a phone number as <strong>"Rahul"</strong>, <strong>DNS</strong> translates the domain name into the server's IP address.</p>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-indigo-400">1.6 Web Hosting (Shop Analogy)</h3>
+          <p class="text-sm text-slate-300">Storage and infrastructure that serves website files online (GitHub Pages, Netlify, Vercel, Hostinger, AWS).</p>
+          <p class="text-xs text-slate-400"><strong>Domain</strong> = shop address • <strong>Hosting</strong> = building • <strong>Files</strong> = products inside.</p>
+        </div>
+      </div>
+
+      <!-- 1.3 Restaurant vs Web Application Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">1.3 Server: Restaurant vs. Web Application Comparison</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[420px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Restaurant</th>
+                <th class="py-2">Web Application</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-4">Customer</td><td class="py-2">Browser</td></tr>
+              <tr><td class="py-2 pr-4">Waiter taking the order</td><td class="py-2">HTTP request</td></tr>
+              <tr><td class="py-2 pr-4">Kitchen</td><td class="py-2">Server</td></tr>
+              <tr><td class="py-2 pr-4">Preparing the food</td><td class="py-2">Processing the request</td></tr>
+              <tr><td class="py-2 pr-4">Serving the food</td><td class="py-2">HTTP response</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 1.4 INTERACTIVE WIDGET 2: URL Anatomy Highlighter + Table -->
+      <div class="comic-card rounded-2xl bg-panelDark space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Interactive Lab Widget • Postal Address Analogy</span>
+          <h3 class="text-lg font-bold text-white">1.4 URL Anatomy Highlighter</h3>
+          <p class="text-xs text-slate-400 mt-1">Click any styled part below (plain text display, not an external link) to inspect its purpose:</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950 p-4 font-mono text-sm sm:text-base">
+          <button type="button" data-url="protocol" class="url-part demo-focus rounded-md px-2.5 py-1 bg-indigo-900/70 text-indigo-300 hover:bg-indigo-600 hover:text-white transition">https</button>
+          <span class="text-slate-500">://</span>
+          <button type="button" data-url="subdomain" class="url-part demo-focus rounded-md px-2.5 py-1 bg-sky-900/70 text-sky-300 hover:bg-sky-600 hover:text-white transition">www</button>
+          <span class="text-slate-500">.</span>
+          <button type="button" data-url="domain" class="url-part demo-focus rounded-md px-2.5 py-1 bg-emerald-900/70 text-emerald-300 hover:bg-emerald-600 hover:text-white transition">amazon.in</button>
+          <button type="button" data-url="path" class="url-part demo-focus rounded-md px-2.5 py-1 bg-amber-900/70 text-amber-300 hover:bg-amber-600 hover:text-white transition">/products/mobile</button>
+          <button type="button" data-url="query" class="url-part demo-focus rounded-md px-2.5 py-1 bg-rose-900/70 text-rose-300 hover:bg-rose-600 hover:text-white transition">?id=101</button>
+        </div>
+        <div id="urlExplain" class="rounded-xl border border-indigo-500/40 bg-indigo-950/40 p-3.5 text-sm text-slate-200">
+          <strong>Tip:</strong> Click a highlighted part above (such as <code>https</code> or <code>?id=101</code>) to see its breakdown.
+        </div>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[480px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Part</th>
+                <th class="py-2 pr-4">Value</th>
+                <th class="py-2">Purpose</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-4 font-semibold text-white">Protocol</td><td class="py-2 pr-4 font-mono text-indigo-300">https</td><td class="py-2">Defines the communication protocol</td></tr>
+              <tr><td class="py-2 pr-4 font-semibold text-white">Subdomain</td><td class="py-2 pr-4 font-mono text-sky-300">www</td><td class="py-2">Identifies a subdomain</td></tr>
+              <tr><td class="py-2 pr-4 font-semibold text-white">Domain</td><td class="py-2 pr-4 font-mono text-emerald-300">amazon.in</td><td class="py-2">Website's registered domain</td></tr>
+              <tr><td class="py-2 pr-4 font-semibold text-white">Path</td><td class="py-2 pr-4 font-mono text-amber-300">/products/mobile</td><td class="py-2">Identifies the requested resource</td></tr>
+              <tr><td class="py-2 pr-4 font-semibold text-white">Query parameter</td><td class="py-2 pr-4 font-mono text-rose-300">?id=101</td><td class="py-2">Passes additional information</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 1.7 HTTP vs HTTPS Comparison Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-emerald-400">1.7 HTTP vs. HTTPS Comparison</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[460px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Feature</th>
+                <th class="py-2 pr-4 text-rose-300">HTTP</th>
+                <th class="py-2 text-emerald-300">HTTPS</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-4 font-semibold text-white">Data Protection</td><td class="py-2 pr-4">Data is not protected (plain text)</td><td class="py-2">Data is encrypted using TLS during transmission</td></tr>
+              <tr><td class="py-2 pr-4 font-semibold text-white">Default Port</td><td class="py-2 pr-4">Default port 80</td><td class="py-2">Default port 443</td></tr>
+              <tr><td class="py-2 pr-4 font-semibold text-white">Recommendation</td><td class="py-2 pr-4">Not recommended for sensitive communication</td><td class="py-2">Recommended for modern websites</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-amber-300 rounded-lg bg-amber-950/40 border border-amber-500/30 p-3">
+          <strong>Online Banking Security Note:</strong> HTTPS protects the connection between your browser and the server, but it does <em>not</em> guarantee that the website itself is genuine or trustworthy. Always verify the domain name!
+        </p>
+      </div>
+
+      <!-- COMIC MEME 1 -->
+      <div class="meme-panel rounded-2xl p-6">
+        <div class="relative z-10 text-center space-y-3">
+          <span class="inline-block rounded-md bg-yellow-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950 uppercase">Comic Meme #1</span>
+          <h4 class="font-comic text-2xl sm:text-3xl text-yellow-300 tracking-wide">HTTP vs. HTTPS at the Restaurant</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div class="rounded-xl border-2 border-rose-500/60 bg-slate-900/90 p-4 space-y-1">
+              <div class="text-4xl">🗣️📢</div>
+              <p class="font-comic text-xl text-rose-400">HTTP Waiter (Port 80)</p>
+              <p class="text-xs text-slate-200">"HEY EVERYONE! THIS CUSTOMER'S PASSWORD IS <code>12345</code>!"</p>
+            </div>
+            <div class="rounded-xl border-2 border-emerald-500/60 bg-slate-900/90 p-4 space-y-1">
+              <div class="text-4xl">🛡️🔐</div>
+              <p class="font-comic text-xl text-emerald-400">HTTPS Armored Courier (Port 443)</p>
+              <p class="text-xs text-slate-200">Locks your data inside a TLS steel briefcase so nobody can peek.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: ROLE OF HTML, CSS & JAVASCRIPT                 -->
+    <!-- ========================================================= -->
+    <section id="sec2" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">02</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">Role of HTML, CSS &amp; JavaScript</h2>
+      </div>
+
+      <!-- 2.1 House vs Web Development Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">2.1 Real-Time Comparison: Building a House</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[420px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">House</th>
+                <th class="py-2">Web Development</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-4">Building structure and rooms</td><td class="py-2 font-semibold text-orange-300">HTML (Structure)</td></tr>
+              <tr><td class="py-2 pr-4">Paint, decorations and interior design</td><td class="py-2 font-semibold text-sky-300">CSS (Style)</td></tr>
+              <tr><td class="py-2 pr-4">Electricity, switches and automatic doors</td><td class="py-2 font-semibold text-yellow-300">JavaScript (Behaviour)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE WIDGET 3: House Builder Toggle -->
+      <div class="comic-card rounded-2xl bg-panelDark space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Interactive Lab Widget</span>
+            <h3 class="text-lg font-bold text-white">HTML / CSS / JS Live College Card Builder</h3>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <button type="button" id="btnHtmlOnly" class="demo-focus rounded-lg bg-indigo-600 px-3 py-1.5 text-white">1. HTML Only</button>
+            <button type="button" id="btnHtmlCss" class="demo-focus rounded-lg bg-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-600">2. + CSS Style</button>
+            <button type="button" id="btnHtmlCssJs" class="demo-focus rounded-lg bg-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-600">3. + JS Behaviour</button>
+          </div>
+        </div>
+        <div id="housePreview" class="rounded-xl border border-slate-600 bg-white p-5 text-black transition-all duration-300">
+          <h4 id="hpTitle" class="text-base font-bold">ABC College of Engineering</h4>
+          <p id="hpDesc" class="text-sm mt-1">Welcome to our college website.</p>
+          <button id="hpBtn" type="button" class="mt-3 border border-black px-2 py-1 text-sm">Apply Now</button>
+          <p id="hpFeedback" class="hidden mt-3 rounded-lg bg-emerald-100 px-3 py-2 text-xs font-bold text-emerald-800"></p>
+        </div>
+      </div>
+
+      <!-- Code Examples Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-sm font-bold text-orange-400">2.2 HTML — Structure</h3>
+          <pre class="code-box">&lt;h1&gt;ABC College&lt;/h1&gt;
+&lt;p&gt;Welcome to our college.&lt;/p&gt;
+&lt;button&gt;Apply Now&lt;/button&gt;</pre>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-sm font-bold text-sky-400">2.3 CSS — Styling</h3>
+          <pre class="code-box">h1 {
+  color: blue;
+  text-align: center;
+}
+button {
+  background: green;
+  color: white;
+  padding: 10px;
+  border: none;
+}</pre>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-sm font-bold text-yellow-400">2.4 JS — Behaviour</h3>
+          <pre class="code-box">function showMessage() {
+  // Course example:
+  alert("Application submitted!");
+}</pre>
+        </div>
+      </div>
+
+      <!-- 2.5 Complete Comparison Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">2.5 Complete HTML vs. CSS vs. JavaScript Comparison</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[540px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-3">Feature</th>
+                <th class="py-2 pr-3">HTML</th>
+                <th class="py-2 pr-3">CSS</th>
+                <th class="py-2">JavaScript</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-3 font-semibold text-white">Main Purpose</td><td class="py-2 pr-3">Structure</td><td class="py-2 pr-3">Styling</td><td class="py-2">Behaviour</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold text-white">Type</td><td class="py-2 pr-3">Markup language</td><td class="py-2 pr-3">Stylesheet language</td><td class="py-2">Programming language</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold text-white">Controls</td><td class="py-2 pr-3">Content and elements</td><td class="py-2 pr-3">Appearance and layout</td><td class="py-2">Interaction and logic</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold text-white">Example</td><td class="py-2 pr-3">Heading</td><td class="py-2 pr-3">Blue heading</td><td class="py-2">Button click</td></tr>
+              <tr><td class="py-2 pr-3 font-semibold text-white">Used For</td><td class="py-2 pr-3">Page structure</td><td class="py-2 pr-3">Visual design</td><td class="py-2">Dynamic functionality</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2.6 Student Login Page & Industry Split -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-yellow-300">Practical: Student Login Page Roles</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside">
+            <li><strong>HTML:</strong> Creates username field, password field, and login button.</li>
+            <li><strong>CSS:</strong> Adds background colour, styles inputs, and positions the form.</li>
+            <li><strong>JavaScript:</strong> Checks empty fields, validates input, and displays messages.</li>
+          </ul>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-indigo-400">2.6 Frontend vs. Backend (E-Commerce)</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside">
+            <li><strong>Frontend Developer:</strong> Navbar, product listing, search, shopping cart UI, login forms, responsive layout, accessibility.</li>
+            <li><strong>Backend Developer:</strong> Server-side logic, authentication, databases, and order processing — connected via <strong>APIs</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- COMIC MEME 2 -->
+      <div class="meme-panel rounded-2xl p-6 text-center space-y-3">
+        <div class="relative z-10 space-y-3">
+          <span class="inline-block rounded-md bg-yellow-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950 uppercase">Comic Meme #2</span>
+          <h4 class="font-comic text-2xl sm:text-3xl text-yellow-300">The Ultimate Web Trio</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl border border-slate-600 bg-slate-900/90 p-4">
+              <div class="text-4xl">🦴</div>
+              <p class="font-comic text-xl text-orange-400 mt-1">HTML</p>
+              <p class="text-xs text-slate-300">Bare skeleton standing in a T-pose.</p>
+            </div>
+            <div class="rounded-xl border border-slate-600 bg-slate-900/90 p-4">
+              <div class="text-4xl">🕶️✨</div>
+              <p class="font-comic text-xl text-sky-400 mt-1">CSS</p>
+              <p class="text-xs text-slate-300">Fancy outfit &amp; sunglasses. Looks cool, does nothing.</p>
+            </div>
+            <div class="rounded-xl border border-slate-600 bg-slate-900/90 p-4">
+              <div class="text-4xl">🧠💃</div>
+              <p class="font-comic text-xl text-yellow-400 mt-1">JavaScript</p>
+              <p class="text-xs text-slate-300">The brain making it actually dance and validate forms!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: PROFESSIONAL SETUP                             -->
+    <!-- ========================================================= -->
+    <section id="sec3" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">03</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">Professional Setup</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+          <h3 class="text-base font-bold text-indigo-400">3.2 VS Code (Programmer's Notebook)</h3>
+          <p class="text-sm text-slate-300">Free editor by Microsoft with syntax highlighting, suggestions, extensions, terminal, debugging, and Git integration.</p>
+          <pre class="code-box">CollegeWebsite/
+├── index.html   # Structure
+├── style.css    # Design
+└── script.js    # Functionality</pre>
+        </div>
+
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+          <h3 class="text-base font-bold text-sky-400">3.3 Live Server (6-Step Install)</h3>
+          <p class="text-sm text-slate-300">Runs a local server (<code>http://127.0.0.1:5500/</code>) and auto-refreshes on save. <em>Note:</em> Local only — not published on the Internet.</p>
+          <ol class="text-xs sm:text-sm text-slate-300 list-decimal list-inside space-y-1">
+            <li>Open VS Code.</li>
+            <li>Click the Extensions icon.</li>
+            <li>Search for <strong>Live Server</strong>.</li>
+            <li>Install the extension.</li>
+            <li>Open your HTML file.</li>
+            <li>Click <strong>Go Live</strong> in the status bar.</li>
+          </ol>
+        </div>
+
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+          <h3 class="text-base font-bold text-emerald-400">3.4 Prettier (7-Step Setup)</h3>
+          <p class="text-sm text-slate-300">Formats code consistently on save. <em>Reminder:</em> Prettier formats style — it does <strong>not</strong> fix logic bugs.</p>
+          <pre class="code-box">// Before:
+function student(name,age){console.log(name);}
+// After Prettier:
+function student(name, age) {
+    console.log(name);
+}</pre>
+          <p class="text-xs text-slate-400"><strong>Steps:</strong> VS Code → Extensions → Search <em>Prettier - Code Formatter</em> → Install → Settings → Search <em>Format On Save</em> → Enable &amp; pick Prettier as default.</p>
+        </div>
+
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+          <h3 class="text-base font-bold text-yellow-400">3.5 Chrome DevTools (F12 / Ctrl+Shift+I)</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1 list-disc list-inside">
+            <li><strong>Elements:</strong> Inspect &amp; temporarily edit HTML/CSS.</li>
+            <li><strong>Console:</strong> View JS errors &amp; <code>console.log()</code>.</li>
+            <li><strong>Network:</strong> Check image/API request status.</li>
+            <li><strong>Sources:</strong> Debug JavaScript line by line.</li>
+            <li><strong>Application:</strong> Inspect cookies &amp; <code>localStorage</code>.</li>
+            <li><strong>Lighthouse:</strong> Audit speed, accessibility &amp; SEO.</li>
+          </ul>
+          <p class="text-xs text-sky-300 rounded-lg bg-sky-950/40 border border-sky-500/30 p-2.5">
+            <strong>Broken-Image Flow:</strong> Open DevTools → <em>Elements</em> tab → inspect image path → <em>Network</em> tab → check if the request failed.
+          </p>
+        </div>
+      </div>
+
+      <!-- COMIC MEME 3 -->
+      <div class="meme-panel rounded-2xl p-6">
+        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 items-center gap-4 text-center">
+          <div class="rounded-xl bg-slate-900/90 border border-slate-600 p-4">
+            <div class="text-4xl">⌨️😵</div>
+            <p class="font-comic text-xl text-rose-400 mt-1">Spamming F5 50 Times</p>
+            <p class="text-xs text-slate-300">Before discovering VS Code Live Server.</p>
+          </div>
+          <div class="font-comic text-3xl text-yellow-400">VS</div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-600 p-4">
+            <div class="text-4xl">🍝➡️✨</div>
+            <p class="font-comic text-xl text-emerald-400 mt-1">Prettier on Ctrl + S</p>
+            <p class="text-xs text-slate-300">Neatly folding spaghetti code in 0.1 seconds.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: HTML5 RECAP                                    -->
+    <!-- ========================================================= -->
+    <section id="sec4" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">04</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">HTML5 Recap</h2>
+      </div>
+
+      <!-- Book vs HTML Document Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">4.2 Book vs. HTML Document Comparison</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[400px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Book</th>
+                <th class="py-2">HTML Document</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-4">Complete book</td><td class="py-2"><code>&lt;html&gt;</code> document</td></tr>
+              <tr><td class="py-2 pr-4">Book cover information</td><td class="py-2"><code>&lt;head&gt;</code> section</td></tr>
+              <tr><td class="py-2 pr-4">Main content</td><td class="py-2"><code>&lt;body&gt;</code> section</td></tr>
+              <tr><td class="py-2 pr-4">Book title</td><td class="py-2"><code>&lt;title&gt;</code> element</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-indigo-400">4.2 Basic HTML5 Structure</h3>
+          <pre class="code-box">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+  &lt;title&gt;My College Website&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Welcome to ABC College&lt;/h1&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+        </div>
+
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-base font-bold text-sky-400">4.3 Text, 4.5 Links &amp; 4.6 Images</h3>
+          <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 list-disc list-inside">
+            <li><strong>Headings &amp; Blocks:</strong> <code>h1–h6</code>, <code>p</code>, <code>br</code>, <code>hr</code>.</li>
+            <li><strong>Formatting:</strong> <code>strong</code> (important vs <code>b</code> bold), <code>em</code> (emphasis vs <code>i</code> italic), <code>mark</code>, <code>small</code>, <code>del</code>, <code>ins</code>, <code>sub</code>, <code>sup</code>.</li>
+            <li><strong>Links:</strong> <code>&lt;a href="about.html"&gt;About&lt;/a&gt;</code> or new tab with <code>target="_blank" rel="noopener"</code>.</li>
+            <li><strong>Images:</strong> <code>&lt;img src="college.jpg" alt="Main building" width="150" height="150"&gt;</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4.4 Lists Examples -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-sm font-bold text-yellow-300">Ordered List (&lt;ol&gt;)</h3>
+          <pre class="code-box">&lt;ol&gt;
+  &lt;li&gt;Visit website&lt;/li&gt;
+  &lt;li&gt;Fill form&lt;/li&gt;
+  &lt;li&gt;Submit&lt;/li&gt;
+&lt;/ol&gt;</pre>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-sm font-bold text-sky-300">Unordered List (&lt;ul&gt;)</h3>
+          <pre class="code-box">&lt;ul&gt;
+  &lt;li&gt;BCA&lt;/li&gt;
+  &lt;li&gt;B.Sc CS&lt;/li&gt;
+  &lt;li&gt;B.Com&lt;/li&gt;
+&lt;/ul&gt;</pre>
+        </div>
+        <div class="comic-card rounded-2xl bg-slate-900 space-y-2">
+          <h3 class="text-sm font-bold text-emerald-300">Description List (&lt;dl&gt;)</h3>
+          <pre class="code-box">&lt;dl&gt;
+  &lt;dt&gt;HTML&lt;/dt&gt;
+  &lt;dd&gt;Page structure&lt;/dd&gt;
+  &lt;dt&gt;CSS&lt;/dt&gt;
+  &lt;dd&gt;Visual styling&lt;/dd&gt;
+&lt;/dl&gt;</pre>
+        </div>
+      </div>
+
+      <!-- 4.7 Tables Reference + Student Marks -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-4">
+        <h3 class="text-base font-bold text-emerald-400">4.7 8-Element HTML Table Reference &amp; Student Marks</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-slate-300">
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;table&gt;</code> Creates table</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;tr&gt;</code> Table row</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;th&gt;</code> Header cell</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;td&gt;</code> Data cell</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;thead&gt;</code> Header group</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;tbody&gt;</code> Body group</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;tfoot&gt;</code> Footer group</div>
+          <div class="rounded-lg bg-slate-800 p-2"><code>&lt;caption&gt;</code> Table title</div>
+        </div>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border border-slate-700 min-w-[360px]">
+            <caption class="caption-top text-left text-xs text-slate-400 mb-1.5">Student Marks (Tables are for tabular data only, never for page layout!)</caption>
+            <thead class="bg-slate-800 text-yellow-300">
+              <tr><th class="p-2.5 border border-slate-700">Name</th><th class="p-2.5 border border-slate-700">Subject</th><th class="p-2.5 border border-slate-700">Marks</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-700 text-slate-200">
+              <tr><td class="p-2.5 border border-slate-700">Arun</td><td class="p-2.5 border border-slate-700">HTML</td><td class="p-2.5 border border-slate-700">85</td></tr>
+              <tr><td class="p-2.5 border border-slate-700">Priya</td><td class="p-2.5 border border-slate-700">CSS</td><td class="p-2.5 border border-slate-700">90</td></tr>
+              <tr><td class="p-2.5 border border-slate-700">Rahul</td><td class="p-2.5 border border-slate-700">JavaScript</td><td class="p-2.5 border border-slate-700">78</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMIC MEME 4 -->
+      <div class="meme-panel rounded-2xl p-5 text-center">
+        <div class="relative z-10 space-y-2">
+          <span class="inline-block rounded-md bg-yellow-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950 uppercase">Comic Meme #4</span>
+          <div class="text-4xl">😭📊</div>
+          <h4 class="font-comic text-2xl sm:text-3xl text-yellow-300">Using &lt;table&gt; for Full Page Layout in 2026</h4>
+          <p class="text-xs sm:text-sm text-slate-200">Chrome DevTools is crying in the corner. Use tables ONLY for tabular data!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: SEMANTIC HTML TAGS                             -->
+    <!-- ========================================================= -->
+    <section id="sec5" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">05</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">Semantic HTML Tags</h2>
+      </div>
+      <p class="text-slate-300 text-sm sm:text-base">
+        Just like a <strong>newspaper</strong> has a clear title, navigation, main news, individual articles, sidebar, and footer, Semantic HTML uses meaningful elements that clearly describe the purpose of their content.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;header&gt;</code><p class="text-slate-300 mt-1">Logo, title, and intro at the top of a page or section.</p></div>
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;nav&gt;</code><p class="text-slate-300 mt-1">Main navigation links (Home, About, Courses, Contact).</p></div>
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;main&gt;</code><p class="text-slate-300 mt-1">Primary content (generally one visible per page).</p></div>
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;section&gt;</code><p class="text-slate-300 mt-1">Thematic grouping of related content with a heading.</p></div>
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;article&gt;</code><p class="text-slate-300 mt-1">Self-contained item (blog post, news, event update).</p></div>
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;aside&gt;</code><p class="text-slate-300 mt-1">Sidebar content indirectly related to main topic.</p></div>
+        <div class="comic-card rounded-xl bg-slate-900"><code class="text-yellow-300 font-bold">&lt;footer&gt;</code><p class="text-slate-300 mt-1">Contact details, copyright, and closing links.</p></div>
+        <div class="comic-card rounded-xl bg-indigo-950/60"><strong class="text-sky-300">5 Key Benefits</strong><p class="text-slate-300 mt-1">Accessibility, SEO, Readability, Maintainability, Consistency. <em>(Foundation, not an automatic guarantee.)</em></p></div>
+      </div>
+
+      <!-- INTERACTIVE WIDGET 4: Semantic vs Div-Soup Toggle -->
+      <div class="comic-card rounded-2xl bg-panelDark space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Interactive Lab Widget</span>
+            <h3 class="text-lg font-bold text-white">Div-Soup Rescue Mission Toggle</h3>
+          </div>
+          <button id="toggleSemanticBtn" type="button" class="demo-focus rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition">
+            Switch to Div-Soup (Bad)
+          </button>
+        </div>
+        <div id="semanticView">
+          <pre class="code-box">&lt;header&gt;&lt;h1&gt;ABC College&lt;/h1&gt;&lt;/header&gt;
+&lt;nav&gt;&lt;a href="#"&gt;Home&lt;/a&gt; | &lt;a href="#"&gt;Courses&lt;/a&gt;&lt;/nav&gt;
+&lt;main&gt;
+  &lt;section&gt;&lt;h2&gt;About&lt;/h2&gt;&lt;p&gt;Quality education.&lt;/p&gt;&lt;/section&gt;
+  &lt;article&gt;&lt;h3&gt;Annual Fest&lt;/h3&gt;&lt;p&gt;Event details.&lt;/p&gt;&lt;/article&gt;
+  &lt;aside&gt;&lt;h3&gt;Upcoming Events&lt;/h3&gt;&lt;/aside&gt;
+&lt;/main&gt;
+&lt;footer&gt;&lt;p&gt;Copyright 2026 ABC College&lt;/p&gt;&lt;/footer&gt;</pre>
+        </div>
+        <div id="divSoupView" class="hidden">
+          <pre class="code-box border-l-rose-500">&lt;div class="top"&gt;&lt;div class="big"&gt;ABC College&lt;/div&gt;&lt;/div&gt;
+&lt;div class="links"&gt;&lt;span&gt;Home&lt;/span&gt; | &lt;span&gt;Courses&lt;/span&gt;&lt;/div&gt;
+&lt;div class="middle"&gt;
+  &lt;div class="box1"&gt;&lt;div&gt;About&lt;/div&gt;&lt;div&gt;Quality education.&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="box2"&gt;&lt;div&gt;Annual Fest&lt;/div&gt;&lt;/div&gt;
+  &lt;div class="side"&gt;&lt;div&gt;Upcoming Events&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class="bottom"&gt;Copyright 2026 ABC College&lt;/div&gt;</pre>
+        </div>
+      </div>
+
+      <!-- 5.4 Semantic vs Non-Semantic Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">5.4 Semantic vs. Non-Semantic Elements</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[340px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Semantic Element</th>
+                <th class="py-2">Non-Semantic Element</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-1.5 pr-4"><code>&lt;header&gt;</code></td><td class="py-1.5"><code>&lt;div&gt;</code></td></tr>
+              <tr><td class="py-1.5 pr-4"><code>&lt;nav&gt;</code></td><td class="py-1.5"><code>&lt;div&gt;</code></td></tr>
+              <tr><td class="py-1.5 pr-4"><code>&lt;main&gt;</code></td><td class="py-1.5"><code>&lt;div&gt;</code></td></tr>
+              <tr><td class="py-1.5 pr-4"><code>&lt;article&gt;</code></td><td class="py-1.5"><code>&lt;div&gt;</code></td></tr>
+              <tr><td class="py-1.5 pr-4"><code>&lt;section&gt;</code></td><td class="py-1.5"><code>&lt;div&gt;</code></td></tr>
+              <tr><td class="py-1.5 pr-4"><code>&lt;footer&gt;</code></td><td class="py-1.5"><code>&lt;div&gt;</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMIC MEME 5 -->
+      <div class="meme-panel rounded-2xl p-6">
+        <div class="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-6 text-center">
+          <div class="text-5xl">👨‍🚀🔫👨‍🚀</div>
+          <div class="space-y-1">
+            <span class="inline-block rounded-md bg-yellow-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950 uppercase">Comic Meme #5</span>
+            <h4 class="font-comic text-2xl sm:text-3xl text-yellow-300">"Wait, it's all &lt;div&gt;?" — "Always has been."</h4>
+            <p class="text-xs text-slate-200">Rescue screen readers! Swap mystery divs for semantic tags.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 6: FORMS DONE RIGHT                               -->
+    <!-- ========================================================= -->
+    <section id="sec6" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">06</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">Forms Done Right</h2>
+      </div>
+      <p class="text-slate-300 text-sm sm:text-base">
+        <code>&lt;form action="/register" method="post"&gt;</code> collects user data. <strong>GET</strong> sends data as URL parameters (for searches). <strong>POST</strong> sends data in the request body (for submissions). <em>Important:</em> POST does not encrypt data — always use <strong>HTTPS</strong>.
+      </p>
+
+      <!-- INTERACTIVE WIDGET 5: Live Validated Form -->
+      <div class="comic-card rounded-2xl bg-panelDark space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Interactive Lab Widget</span>
+          <h3 class="text-lg font-bold text-white">Live Built-in HTML5 Validated College Registration Form</h3>
+        </div>
+        <form id="demoRegForm" class="space-y-4">
+          <fieldset class="rounded-xl border border-slate-700 p-4 space-y-3">
+            <legend class="px-2 text-xs font-bold uppercase tracking-wider text-sky-400">Personal Information</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="regName" class="block text-xs font-semibold text-slate-200 mb-1">Full Name * (min 3 chars)</label>
+                <input id="regName" name="name" type="text" required minlength="3" maxlength="30" placeholder="Arun Kumar" class="demo-focus w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label for="regEmail" class="block text-xs font-semibold text-slate-200 mb-1">Email Address *</label>
+                <input id="regEmail" name="email" type="email" required placeholder="arun@college.edu" class="demo-focus w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label for="regAge" class="block text-xs font-semibold text-slate-200 mb-1">Age * (18–60)</label>
+                <input id="regAge" name="age" type="number" required min="18" max="60" placeholder="19" class="demo-focus w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white" />
+              </div>
+            </div>
+          </fieldset>
+          <fieldset class="rounded-xl border border-slate-700 p-4 space-y-3">
+            <legend class="px-2 text-xs font-bold uppercase tracking-wider text-indigo-400">Course &amp; Preferences</legend>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-slate-200">
+              <div>
+                <label for="regCourse" class="block font-semibold mb-1">Select Course</label>
+                <select id="regCourse" class="demo-focus w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-white">
+                  <option>BCA</option>
+                  <option>B.Sc Computer Science</option>
+                  <option>BBA</option>
+                  <option>B.Com</option>
+                </select>
+              </div>
+              <div>
+                <p class="font-semibold mb-1.5">Gender (Radio)</p>
+                <div class="flex gap-4">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="gender" value="male" class="accent-indigo-500" /> Male</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="radio" name="gender" value="female" class="accent-indigo-500" /> Female</label>
+                </div>
+              </div>
+              <div>
+                <p class="font-semibold mb-1.5">Skills (Checkboxes)</p>
+                <div class="flex flex-wrap gap-3">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="html" class="accent-yellow-400" /> HTML</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="css" class="accent-yellow-400" /> CSS</label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" value="js" class="accent-yellow-400" /> JS</label>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" class="demo-focus rounded-lg bg-indigo-600 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-500 transition">Register</button>
+            <button type="reset" class="demo-focus rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-700 transition">Reset</button>
+            <span id="formResult" class="text-xs font-bold text-emerald-400"></span>
+          </div>
+        </form>
+      </div>
+
+      <!-- 6.3 11-Row Input Types Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">6.3 Complete 11-Row Input Types Table</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[440px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Input Type</th>
+                <th class="py-2 pr-4">Purpose</th>
+                <th class="py-2">Real-Time Example</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-1.5 pr-4 font-mono text-white">text</td><td class="py-1.5 pr-4">Enter text</td><td class="py-1.5">Student name</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">email</td><td class="py-1.5 pr-4">Enter email</td><td class="py-1.5">Student email</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">password</td><td class="py-1.5 pr-4">Enter password</td><td class="py-1.5">Login password</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">number</td><td class="py-1.5 pr-4">Enter a number</td><td class="py-1.5">Age</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">tel</td><td class="py-1.5 pr-4">Telephone number</td><td class="py-1.5">Mobile number</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">date</td><td class="py-1.5 pr-4">Select a date</td><td class="py-1.5">Date of birth</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">radio</td><td class="py-1.5 pr-4">Select one option</td><td class="py-1.5">Gender</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">checkbox</td><td class="py-1.5 pr-4">Select multiple options</td><td class="py-1.5">Skills</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">file</td><td class="py-1.5 pr-4">Upload a file</td><td class="py-1.5">Profile photo</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">submit</td><td class="py-1.5 pr-4">Submit a form</td><td class="py-1.5">Register button</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">reset</td><td class="py-1.5 pr-4">Reset form fields</td><td class="py-1.5">Clear form</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6.6 8-Row Built-in Validation Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-emerald-400">6.6 Complete 8-Row Built-in Validation Table</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[440px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Attribute</th>
+                <th class="py-2 pr-4">Purpose</th>
+                <th class="py-2">Example</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-1.5 pr-4 font-mono text-white">required</td><td class="py-1.5 pr-4">Makes a field mandatory</td><td class="py-1.5"><code>required</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">minlength</td><td class="py-1.5 pr-4">Minimum text length</td><td class="py-1.5"><code>minlength="3"</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">maxlength</td><td class="py-1.5 pr-4">Maximum text length</td><td class="py-1.5"><code>maxlength="30"</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">min</td><td class="py-1.5 pr-4">Minimum numerical value</td><td class="py-1.5"><code>min="18"</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">max</td><td class="py-1.5 pr-4">Maximum numerical value</td><td class="py-1.5"><code>max="60"</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">pattern</td><td class="py-1.5 pr-4">Specifies an input pattern</td><td class="py-1.5"><code>pattern="[A-Za-z]+"</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">step</td><td class="py-1.5 pr-4">Allowed number intervals</td><td class="py-1.5"><code>step="1"</code></td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">type="email"</td><td class="py-1.5 pr-4">Checks basic email format</td><td class="py-1.5"><code>type="email"</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-amber-300 rounded-lg bg-amber-950/40 border border-amber-500/30 p-3">
+          <strong>Important:</strong> Browser validation improves user experience, but it is <em>not</em> a replacement for server-side validation. Always validate user input on the server too!
+        </p>
+      </div>
+
+      <!-- COMIC MEME 6 -->
+      <div class="meme-panel rounded-2xl p-5 text-center">
+        <div class="relative z-10 space-y-2">
+          <span class="inline-block rounded-md bg-yellow-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950 uppercase">Comic Meme #6</span>
+          <div class="text-4xl">🚧👮‍♂️</div>
+          <h4 class="font-comic text-2xl sm:text-3xl text-yellow-300">Browser Validation: The Strict Gatekeeper</h4>
+          <p class="text-xs sm:text-sm text-slate-200">Me trying to submit an empty form: "Bro please!" — Browser with <code>required</code>: "Please fill out this field."</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 7: ACCESSIBILITY BASICS                           -->
+    <!-- ========================================================= -->
+    <section id="sec7" class="reveal space-y-6">
+      <div class="flex items-center gap-3">
+        <span class="rounded-xl bg-indigo-600 px-3 py-1 font-comic text-xl tracking-wider text-white">07</span>
+        <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">Accessibility Basics</h2>
+      </div>
+      <p class="text-slate-300 text-sm sm:text-base">
+        Imagine a college building with stairs but no ramp. <strong>Web accessibility</strong> builds digital ramps so everyone — including users with visual, hearing, motor, or cognitive disabilities — can navigate using screen readers and keyboards. Use meaningful <code>alt</code> text for informative images and empty <code>alt=""</code> for purely decorative images.
+      </p>
+
+      <!-- INTERACTIVE WIDGET 6: Heading Order Checker -->
+      <div class="comic-card rounded-2xl bg-panelDark space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Interactive Lab Widget</span>
+            <h3 class="text-lg font-bold text-white">Heading Order Checker (Book Chapters Analogy)</h3>
+          </div>
+          <button id="checkHeadingBtn" type="button" class="demo-focus rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-500">Toggle Explanation</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
+          <div class="rounded-xl border border-emerald-500/50 bg-slate-900 p-4">
+            <p class="font-bold text-emerald-400 mb-2">✅ Correct Hierarchy</p>
+            <div class="font-mono space-y-1 text-slate-200">
+              <div>H1: ABC College</div>
+              <div class="pl-4">H2: Academic Programs</div>
+              <div class="pl-8">H3: Computer Science</div>
+              <div class="pl-4">H2: Campus Facilities</div>
+              <div class="pl-8">H3: Library</div>
+            </div>
+          </div>
+          <div class="rounded-xl border border-rose-500/50 bg-slate-900 p-4">
+            <p class="font-bold text-rose-400 mb-2">❌ Confusing Hierarchy</p>
+            <div class="font-mono space-y-1 text-slate-200">
+              <div>H1: ABC College</div>
+              <div class="pl-4 text-rose-300">H4: Academic Programs (skipped H2/H3!)</div>
+              <div class="pl-8">H2: Computer Science</div>
+            </div>
+          </div>
+        </div>
+        <p id="headingFeedback" class="hidden text-xs text-sky-300 rounded-lg bg-sky-950/40 border border-sky-500/30 p-3">
+          <strong>Rule:</strong> Heading levels represent document structure, not font size. Use CSS to change visual appearance.
+        </p>
+      </div>
+
+      <!-- 7.4 Keyboard Accessibility Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-indigo-400">7.4 Complete Keyboard Accessibility Table</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[380px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">Key</th>
+                <th class="py-2">Purpose</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-1.5 pr-4 font-mono text-white">Tab</td><td class="py-1.5">Move to the next interactive element</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">Shift + Tab</td><td class="py-1.5">Move to the previous interactive element</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">Enter</td><td class="py-1.5">Activate a link or button</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">Space</td><td class="py-1.5">Activate buttons and toggle controls</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">Arrow keys</td><td class="py-1.5">Navigate certain controls (radios, menus)</td></tr>
+              <tr><td class="py-1.5 pr-4 font-mono text-white">Esc</td><td class="py-1.5">Close dialogs or menus</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 7.5 W3C vs 7.6 Lighthouse Table -->
+      <div class="comic-card rounded-2xl bg-slate-900 space-y-3">
+        <h3 class="text-base font-bold text-sky-400">7.5–7.6 W3C HTML Validator vs. Lighthouse</h3>
+        <div class="table-wrap">
+          <table class="w-full text-xs sm:text-sm border-collapse min-w-[460px]">
+            <thead>
+              <tr class="border-b border-slate-700 text-yellow-300">
+                <th class="py-2 pr-4">W3C HTML Validator</th>
+                <th class="py-2">Lighthouse (in DevTools)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800 text-slate-300">
+              <tr><td class="py-2 pr-4">Checks HTML markup conformance</td><td class="py-2">Audits website quality</td></tr>
+              <tr><td class="py-2 pr-4">Identifies markup errors (unclosed tags)</td><td class="py-2">Identifies performance &amp; accessibility issues</td></tr>
+              <tr><td class="py-2 pr-4">Focuses on HTML validity</td><td class="py-2">Covers Performance, Accessibility, Best Practices &amp; SEO</td></tr>
+              <tr><td class="py-2 pr-4">Validates HTML documents</td><td class="py-2">Audits a rendered webpage</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- COMIC MEME 7 -->
+      <div class="meme-panel rounded-2xl p-5 text-center">
+        <div class="relative z-10 space-y-2">
+          <span class="inline-block rounded-md bg-yellow-400 px-2.5 py-0.5 text-xs font-extrabold text-slate-950 uppercase">Comic Meme #7</span>
+          <div class="text-4xl">🕵️‍♂️🙈</div>
+          <h4 class="font-comic text-2xl sm:text-3xl text-yellow-300">Removing CSS Focus Outline = Keyboard Hide-and-Seek</h4>
+          <p class="text-xs sm:text-sm text-slate-200">Dev writes <code>*:focus { outline: none; }</code> and wonders why keyboard users can't find the Submit button.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 8: CLASSROOM PRACTICAL ACTIVITIES                 -->
+    <!-- ========================================================= -->
+    <section id="sec8" class="reveal space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="rounded-xl bg-yellow-400 px-3 py-1 font-comic text-xl tracking-wider text-slate-950">08</span>
+          <h2 class="font-comic text-3xl sm:text-4xl tracking-wide text-white">Classroom Practical Activities</h2>
+        </div>
+        <div class="rounded-full border border-yellow-400/50 bg-slate-900 px-4 py-1 text-xs font-bold text-yellow-300">
+          Progress: <span id="activityCount">0</span> / 4 Completed
+        </div>
+      </div>
+      <div class="h-2.5 w-full rounded-full bg-slate-800 overflow-hidden">
+        <div id="activityProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-sky-400 to-yellow-400 transition-all duration-300" style="width: 0%;"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label class="comic-card cursor-pointer rounded-2xl bg-slate-900 flex items-start gap-3">
+          <input type="checkbox" class="activity-check mt-1 h-5 w-5 rounded accent-yellow-400 flex-shrink-0" />
+          <div>
+            <h3 class="text-base font-bold text-white">Activity 1: HTML Structure Challenge</h3>
+            <p class="text-xs text-slate-300 mt-1">Create a webpage with your name as main heading, a short paragraph, a list of skills, a GitHub link, and a profile photo.</p>
+          </div>
+        </label>
+
+        <label class="comic-card cursor-pointer rounded-2xl bg-slate-900 flex items-start gap-3">
+          <input type="checkbox" class="activity-check mt-1 h-5 w-5 rounded accent-yellow-400 flex-shrink-0" />
+          <div>
+            <h3 class="text-base font-bold text-white">Activity 2: College Registration Form</h3>
+            <p class="text-xs text-slate-300 mt-1">Build a form with Name, Email, Mobile, DOB, Gender, Course, Address, and Submit button using built-in HTML validation.</p>
+          </div>
+        </label>
+
+        <label class="comic-card cursor-pointer rounded-2xl bg-slate-900 flex items-start gap-3">
+          <input type="checkbox" class="activity-check mt-1 h-5 w-5 rounded accent-yellow-400 flex-shrink-0" />
+          <div>
+            <h3 class="text-base font-bold text-white">Activity 3: Semantic HTML Rescue Mission</h3>
+            <p class="text-xs text-slate-300 mt-1">Refactor a <code>&lt;div&gt;</code>-only page into <code>header, nav, main, section, article, aside, footer</code> and explain each choice.</p>
+          </div>
+        </label>
+
+        <label class="comic-card cursor-pointer rounded-2xl bg-slate-900 flex items-start gap-3">
+          <input type="checkbox" class="activity-check mt-1 h-5 w-5 rounded accent-yellow-400 flex-shrink-0" />
+          <div>
+            <h3 class="text-base font-bold text-white">Activity 4: Accessibility Check</h3>
+            <p class="text-xs text-slate-300 mt-1">Add meaningful <code>alt</code> text, fix heading order, test keyboard-only navigation, run W3C Validator, and audit with Lighthouse.</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-400">
+    DAY 1: Web Refresher &amp; Semantic, Accessible HTML5 • Built for interactive classroom learning.
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    const mobileNav = document.getElementById('mobileNav');
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileNav.classList.toggle('hidden');
+      mobileMenuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+
+    // Reading progress bar
+    const readingProgress = document.getElementById('readingProgress');
+    window.addEventListener('scroll', () => {
+      const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+      const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const pct = scrollHeight > 0 ? Math.min(100, (scrollTop / scrollHeight) * 100) : 0;
+      readingProgress.style.width = pct + '%';
+    });
+
+    // Scroll reveal animation
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.06 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Widget 1: Browser -> DNS -> Server Animator
+    const sendReqBtn = document.getElementById('sendReqBtn');
+    const protocolSelect = document.getElementById('protocolSelect');
+    const reqPacket = document.getElementById('reqPacket');
+    const reqLog = document.getElementById('reqLog');
+    sendReqBtn.addEventListener('click', () => {
+      const isHttps = protocolSelect.value === 'https';
+      reqPacket.className = 'absolute -top-3 left-[4%] rounded-full px-2.5 py-0.5 text-[11px] font-bold shadow-lg whitespace-nowrap packet-animate ' +
+        (isHttps ? 'bg-emerald-400 text-slate-950' : 'bg-rose-400 text-slate-950');
+      reqPacket.textContent = isHttps ? 'HTTPS (443)' : 'HTTP (80)';
+      reqLog.textContent = '1. Asking DNS for IP address...';
+      setTimeout(() => {
+        reqLog.textContent = isHttps
+          ? '2. Connecting via TLS-encrypted HTTPS (Port 443) to Server...'
+          : '2. Sending unprotected plain-text HTTP (Port 80) to Server...';
+      }, 900);
+      setTimeout(() => {
+        reqLog.textContent = '3. Server processed request and returned the webpage!';
+      }, 2100);
+    });
+
+    // Widget 2: URL Anatomy Highlighter
+    const urlInfo = {
+      protocol: '<strong>Protocol (<code>https</code>)</strong>: Defines the communication protocol (HTTPS encrypts data with TLS on Port 443).',
+      subdomain: '<strong>Subdomain (<code>www</code>)</strong>: Identifies a subdomain prefix under the main domain.',
+      domain: '<strong>Domain (<code>amazon.in</code>)</strong>: The website’s registered human-readable domain name.',
+      path: '<strong>Path (<code>/products/mobile</code>)</strong>: Identifies the requested resource on the server.',
+      query: '<strong>Query parameter (<code>?id=101</code>)</strong>: Passes additional key-value information to the server.'
+    };
+    const urlExplain = document.getElementById('urlExplain');
+    document.querySelectorAll('.url-part').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        urlExplain.innerHTML = urlInfo[btn.dataset.url];
+      });
+    });
+
+    // Widget 3: HTML / CSS / JS House Builder Toggle
+    const btnHtmlOnly = document.getElementById('btnHtmlOnly');
+    const btnHtmlCss = document.getElementById('btnHtmlCss');
+    const btnHtmlCssJs = document.getElementById('btnHtmlCssJs');
+    const housePreview = document.getElementById('housePreview');
+    const hpTitle = document.getElementById('hpTitle');
+    const hpBtn = document.getElementById('hpBtn');
+    const hpFeedback = document.getElementById('hpFeedback');
+    let jsEnabled = false;
+
+    function setActiveTab(activeBtn) {
+      [btnHtmlOnly, btnHtmlCss, btnHtmlCssJs].forEach((b) => {
+        b.className = b === activeBtn
+          ? 'demo-focus rounded-lg bg-indigo-600 px-3 py-1.5 text-white'
+          : 'demo-focus rounded-lg bg-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-600';
+      });
+    }
+
+    btnHtmlOnly.addEventListener('click', () => {
+      setActiveTab(btnHtmlOnly);
+      jsEnabled = false;
+      housePreview.className = 'rounded-xl border border-slate-600 bg-white p-5 text-black';
+      hpTitle.className = 'text-base font-bold';
+      hpBtn.className = 'mt-3 border border-black px-2 py-1 text-sm';
+      hpFeedback.classList.add('hidden');
+    });
+
+    btnHtmlCss.addEventListener('click', () => {
+      setActiveTab(btnHtmlCss);
+      jsEnabled = false;
+      housePreview.className = 'rounded-xl border-2 border-indigo-400 bg-gradient-to-r from-indigo-50 to-sky-50 p-6 text-slate-900 shadow-lg text-center';
+      hpTitle.className = 'text-xl font-extrabold text-indigo-700';
+      hpBtn.className = 'mt-3 rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white shadow hover:bg-emerald-500';
+      hpFeedback.classList.add('hidden');
+    });
+
+    btnHtmlCssJs.addEventListener('click', () => {
+      setActiveTab(btnHtmlCssJs);
+      jsEnabled = true;
+      housePreview.className = 'rounded-xl border-2 border-yellow-400 bg-gradient-to-r from-indigo-50 to-sky-50 p-6 text-slate-900 shadow-lg text-center';
+      hpTitle.className = 'text-xl font-extrabold text-indigo-700';
+      hpBtn.className = 'mt-3 rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white shadow hover:bg-emerald-500';
+      hpFeedback.classList.remove('hidden');
+      hpFeedback.textContent = 'JS Enabled! Click "Apply Now" above to test interactivity.';
+    });
+
+    hpBtn.addEventListener('click', () => {
+      if (jsEnabled) {
+        hpFeedback.classList.remove('hidden');
+        hpFeedback.textContent = 'Application submitted! (Handled dynamically by JavaScript — no page reload.)';
+      }
+    });
+
+    // Widget 4: Semantic vs Div-Soup Toggle
+    const toggleSemanticBtn = document.getElementById('toggleSemanticBtn');
+    const semanticView = document.getElementById('semanticView');
+    const divSoupView = document.getElementById('divSoupView');
+    let showingSemantic = true;
+    toggleSemanticBtn.addEventListener('click', () => {
+      showingSemantic = !showingSemantic;
+      semanticView.classList.toggle('hidden', !showingSemantic);
+      divSoupView.classList.toggle('hidden', showingSemantic);
+      toggleSemanticBtn.textContent = showingSemantic ? 'Switch to Div-Soup (Bad)' : 'Rescue to Semantic HTML (Good)';
+      toggleSemanticBtn.className = showingSemantic
+        ? 'demo-focus rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 transition'
+        : 'demo-focus rounded-lg bg-rose-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-rose-500 transition';
+    });
+
+    // Widget 5: Validated Registration Form
+    const demoRegForm = document.getElementById('demoRegForm');
+    const formResult = document.getElementById('formResult');
+    demoRegForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formResult.textContent = 'All HTML5 checks passed! Form validated successfully.';
+    });
+    demoRegForm.addEventListener('reset', () => {
+      formResult.textContent = '';
+    });
+
+    // Widget 6: Heading Order Checker
+    const checkHeadingBtn = document.getElementById('checkHeadingBtn');
+    const headingFeedback = document.getElementById('headingFeedback');
+    checkHeadingBtn.addEventListener('click', () => {
+      headingFeedback.classList.toggle('hidden');
+    });
+
+    // Section 8: Checkable Classroom Activities
+    const checks = document.querySelectorAll('.activity-check');
+    const activityCount = document.getElementById('activityCount');
+    const activityProgressBar = document.getElementById('activityProgressBar');
+    checks.forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const done = Array.from(checks).filter((c) => c.checked).length;
+        activityCount.textContent = String(done);
+        activityProgressBar.style.width = (done / checks.length) * 100 + '%';
+      });
+    });
+  </script>
+</body>
+</html>
